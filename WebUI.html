@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Toyota — Intelligent Vehicle Explorer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<style>
+html, body { margin:0; height:100%; font-family:Inter, system-ui, Arial; overflow-x:hidden; background:#00563b; }
+.background-layer { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:0; }
+.dot { position:absolute; border-radius:50%; background: rgba(255,255,255,0.3); animation: float linear infinite; }
+@keyframes float { 0%{opacity:0.3;} 50%{opacity:1;} 100%{transform: translateY(-800px) translateX(50px); opacity:0.3;} }
+
+main { width: calc(100vw - 140px); height: calc(100vh - 140px); margin: 70px; display:flex; flex-direction:column; gap:22px; position:relative; z-index:1; }
+header { position:fixed; top:0; left:0; width:100%; display:flex; justify-content:space-between; align-items:center; padding:14px 40px; background: rgba(255,255,255,0.85); backdrop-filter:blur(10px); z-index:50; box-shadow:0 2px 10px rgba(0,0,0,0.1); flex-wrap: wrap; gap:10px; }
+header .logo { font-family:'Playfair Display', serif; font-weight:900; font-size:1.6rem; color:#EB0A1E; }
+header nav a { margin-left:28px; text-decoration:none; color:#222; font-weight:600; transition:.3s ease; cursor:pointer; }
+header nav a:hover{color:#EB0A1E;}
+
+/* SEARCH BAR */
+.search-container { position: fixed; top:100px; left:50%; transform: translateX(-50%); display:flex; gap:.6rem; flex-wrap:wrap; justify-content:center; max-width:calc(100vw - 100px); z-index:50; }
+.search-container input, .search-container select { padding:.75rem; border-radius:12px; border:none; font-size:1rem; backdrop-filter:blur(6px); background: rgba(255,255,255,0.75); flex:1 1 120px; }
+.search-container button { background:#EB0A1E; color:white; cursor:pointer; font-weight:600; border-radius:12px; border:none; font-size:1rem; position:relative; overflow:hidden; transition:.3s ease; padding:.75rem 1.2rem; backdrop-filter:blur(4px); }
+.search-container button::before{ content:''; position:absolute; top:0; left:-75%; width:50%; height:100%; background:rgba(255,255,255,0.3); transform:skewX(-20deg); transition:all 0.7s ease; }
+.search-container button:hover::before{ left:125%; }
+.search-container button:hover{ background:#c30000; }
+
+/* VIDEO */
+.video-frame { padding:160px 0; background: rgba(255,255,255,0.25); backdrop-filter: blur(12px); border-radius:26px; position:relative; overflow:hidden; }
+.video-hero { position:relative; height:70vh; border-radius:26px; overflow:hidden; transform-style: preserve-3d; cursor:pointer; }
+video { width:100%; height:100%; object-fit:cover; border-radius:26px; }
+.video-overlay { position:absolute; top:50%; left:50%; transform: translate(-50%,-50%); font-family:'Playfair Display', serif; font-weight:900; font-size:clamp(80px,14vw,160px); text-transform: uppercase; color: transparent; background: linear-gradient(120deg,#5a0f0f,#b87373,#ffffff,#8b1a1a,#4b0a0a); background-size:200% 200%; -webkit-background-clip:text; background-clip:text; animation: shine 8s ease-in-out infinite; pointer-events:none; text-align:center; z-index:10; }
+.tagline { position:absolute; top: calc(50% + 110px); left:50%; transform:translateX(-50%); font-size:1.8rem; font-weight:700; color:#EB0A1E; text-transform:uppercase; letter-spacing:1px; text-shadow:0 2px 6px rgba(0,0,0,0.25); z-index:11; }
+
+/* RESULTS & CARDS */
+.results { display:flex; flex-wrap:wrap; gap:1.2rem; justify-content:center; opacity:0; pointer-events:none; z-index:25; position:relative; margin-top:-140px; background: rgba(255,255,255,0.2); backdrop-filter: blur(8px); border-radius:20px; padding:20px; transition: opacity .4s ease, transform .4s ease; max-width: calc(100vw - 100px); }
+.results.visible { opacity:1; pointer-events:auto; }
+.card { width:280px; background: rgba(255,255,255,0.85); backdrop-filter: blur(8px); border-radius:14px; overflow:hidden; transition:.6s cubic-bezier(.2,.9,.2,1); box-shadow:0 18px 50px rgba(0,0,0,0.25); cursor:pointer; transform-style: preserve-3d; opacity:0; transform: translateY(-40px) rotateZ(0deg); }
+.card.visible { animation: shatter 0.6s forwards; }
+.card img { width:100%; height:160px; object-fit:cover; }
+.card-content { padding:14px; text-align:center; }
+.card h3 { margin:6px 0; font-weight:700; color:#222; }
+.card.dimmed { opacity:.2; pointer-events:none; transform: scale(.95); }
+.card.expanded { width:100%; max-width:900px; z-index:5; }
+.summary { margin-top:10px; opacity:0; max-height:0; overflow:hidden; transition:.45s ease; }
+.card.expanded .summary { opacity:1; max-height:260px; }
+.fallback { color:#555; font-size:.95rem; margin-top:14px; text-align:center; }
+
+.comparison-table, .inventory-table { width:100%; border-collapse: collapse; margin-top:20px; }
+.comparison-table th, .comparison-table td, .inventory-table th, .inventory-table td { border:1px solid #ccc; padding:8px; text-align:center; background:white; color:#222; border-radius:4px; }
+.comparison-table th, .inventory-table th { background:#EB0A1E; color:white; }
+
+@keyframes shine{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes shatter{0%{opacity:0; transform:translateY(-40px) rotateZ(-10deg);}50%{opacity:.6; transform:translateY(10px) rotateZ(5deg);}100%{opacity:1; transform:translateY(0) rotateZ(0deg);}}
+.card:hover{transform:translateY(-5px) rotateX(0deg) rotateY(0deg);}
+</style>
+</head>
+<body>
+<div class="background-layer" id="bgLayer"></div>
+
+<header>
+  <div class="logo">Toyota</div>
+  <nav>
+    <a id="modelsTab">Models</a>
+    <a id="inventoryTab">Browse Inventory</a>
+    <a href="https://www.google.com/maps/search/TOYOTA/@30.4310062,-97.2826565,339700m/data=!3m2!1e3!4b1?entry=ttu&g_ep=EgoyMDI2MDEyMS4wIKXMDSoKLDEwMDc5MjA3M0gBUAM%3D" target="_blank">Find a Dealer</a>
+    <a>Offe</a>
+  </nav>
+
+  <div class="search-container" id="searchContainer">
+    <input id="query" placeholder="Try: fast, off-road, family">
+    <select id="price">
+      <option value="any">Any Price</option>
+      <option value="30000">Under $30k</option>
+      <option value="40000">Under $40k</option>
+      <option value="60000">Under $60k</option>
+    </select>
+    <select id="location">
+      <option value="any">All Locations</option>
+    </select>
+    <button id="searchBtn">Search</button>
+  </div>
+</header>
+
+<main>
+  <div class="video-frame" id="frame">
+    <div class="video-hero" id="hero">
+      <video autoplay muted loop playsinline>
+        <source src="Toyota  The Holiday Job  Commercial (2025).mp4" type="video/mp4">
+      </video>
+      <div class="video-overlay">TOYOTA</div>
+      <div class="tagline">Let's Go Places</div>
+    </div>
+  </div>
+  <div class="results" id="results"></div>
+</main>
+
+<script>
+// --- MODEL DATA ---
+const MODEL_META={
+  "GR Supra":{fallback:"A pure sports coupe engineered for speed and balance.",image:'/images/supra.avif',keywords:["fast","sports"],min:45000,consumer:"Sports Enthusiasts"},
+  "GR Corolla":{fallback:"A rally-inspired hot hatch built for aggressive driving.",image:'/images/gr-corolla.avif',keywords:["fast","sports"],min:36000,consumer:"Young Drivers"},
+  "GR86":{fallback:"Lightweight rear-wheel-drive sports coupe.",image:'/images/gr86.avif',keywords:["fast","sports"],min:29000,consumer:"Sports Lovers"},
+  "RAV4":{fallback:"Toyota’s most versatile compact SUV.",image:'/images/rav4.avif',keywords:["family","offroad","versatile"],min:28000,consumer:"Families"},
+  "4Runner":{fallback:"Body-on-frame SUV built for trails.",image:'/images/4runner.avif',keywords:["offroad","adventure"],min:40000,consumer:"Adventure Seekers"},
+  "Tacoma":{fallback:"Midsize pickup with legendary durability.",image:'/images/tacoma.avif',keywords:["offroad","truck"],min:32000,consumer:"Truck Enthusiasts"},
+  "Tundra":{fallback:"Full-size pickup with serious towing power.",image:'/images/tundra.avif',keywords:["offroad","truck"],min:38000,consumer:"Heavy Duty Users"},
+  "Highlander":{fallback:"Comfortable three-row family SUV.",image:'/images/highlander.avif',keywords:["family","suv"],min:37000,consumer:"Families"},
+  "Grand Highlander":{fallback:"Extra-large three-row SUV with premium space.",image:'/images/grandhighlander.avif',keywords:["family","suv"],min:43000,consumer:"Large Families"},
+  "Land Cruiser":{fallback:"Iconic off-road flagship SUV.",image:'/images/land-cruiser.avif',keywords:["offroad","luxury"],min:55000,consumer:"Luxury Offroad"},
+  "Camry":{fallback:"Reliable midsize sedan with modern performance.",image:'/images/camry.avif',keywords:["sedan","reliable"],min:27000,consumer:"Daily Drivers"},
+  "Corolla":{fallback:"Affordable and efficient daily driver.",image:'/images/corolla.avif',keywords:["sedan","compact"],min:23000,consumer:"Students & Commuters"},
+  "Crown":{fallback:"Luxury-focused flagship sedan.",image:'/images/crown.avif',keywords:["luxury","sedan"],min:41000,consumer:"Executives"},
+  "Avalon":{fallback:"Comfort-oriented full-size sedan.",image:'/images/avalon.avif',keywords:["sedan","comfort"],min:39000,consumer:"Comfort Seekers"},
+  "Prius":{fallback:"Hybrid efficiency icon.",image:'/images/prius.avif',keywords:["hybrid","efficient"],min:27000,consumer:"Eco-conscious"},
+  "Venza":{fallback:"Stylish hybrid crossover.",image:'/images/venza.avif',keywords:["hybrid","suv"],min:38000,consumer:"Eco-conscious Families"},
+  "Sienna":{fallback:"Hybrid family minivan.",image:'/images/sienna.avif',keywords:["family","minivan"],min:36000,consumer:"Families"},
+  "Sequoia":{fallback:"Large SUV with serious towing capability.",image:'/images/sequoia.avif',keywords:["family","offroad","suv"],min:60000,consumer:"Adventurers & Families"}
+};
+
+// --- RESULTS AND SEARCH ---
+const results=document.getElementById('results');
+const query=document.getElementById('query');
+const priceSelect=document.getElementById('price');
+const hero=document.getElementById('hero');
+
+async function generateDescription(model, btn){
+  const card = btn.closest('.card');
+  const summary = card.querySelector('.summary');
+  summary.textContent = "Generating...";
+  try {
+    const prompt = `Write a concise, 1-2 line description for the Toyota ${model}, catchy and easy to read. 
+    Do NOT give multiple options, lists, or explanations. Just one short paragraph. Give key price stats and fuel mpg and 2 suitable alternatives at Toyota`;
+    const res = await axios.post('http://127.0.0.1:5000/gemini', { prompt });
+
+    if(res.data.text){
+      summary.textContent = res.data.text;
+    } else if(res.data.error){
+      summary.textContent = "Error: " + res.data.error;
+    } else {
+      summary.textContent = "Failed to generate description via Gemini.";
+    }
+  } catch(err){
+    console.error(err);
+    summary.textContent = "Error contacting Gemini API.";
+  }
+}
+
+function buildCard(model){
+  const meta = MODEL_META[model];
+  const c = document.createElement('div');
+  c.className='card';
+  c.innerHTML=`
+    <img src="${meta.image}">
+    <div class="card-content">
+      <h3>${model}</h3>
+      <div class="summary">${meta.fallback}</div>
+      <button class="gen-btn">Generate Description</button>
+    </div>
+  `;
+  c.querySelector('.gen-btn').onclick = e => {
+    e.stopPropagation();
+    generateDescription(model, e.currentTarget);
+  };
+
+  c.onclick = e=>{
+    e.stopPropagation();
+    c.classList.toggle('expanded');
+    const expandedCard = document.querySelector('.card.expanded');
+    document.querySelectorAll('.card').forEach(x=>{
+      if(expandedCard && x!==expandedCard) x.classList.add('dimmed');
+      else x.classList.remove('dimmed');
+    });
+    if(document.querySelectorAll('.card.expanded').length === 0) results.classList.remove('visible');
+    else results.classList.add('visible');
+  };
+  return c;
+}
+
+function normalizeText(str){ return str.replace(/[-\s]/g,'').toLowerCase(); }
+
+function search() {
+  const q = normalizeText(query.value.trim());
+  const price = priceSelect.value;
+  const city = document.getElementById('location').value;
+
+  results.innerHTML = '';
+  results.classList.add('visible');
+
+  if(INVENTORY.length === 0){
+    results.innerHTML = '<div class="fallback">Inventory not loaded yet.</div>';
+    return;
+  }
+
+  // 1️⃣ Filter inventory by city
+  let filteredInventory = city === 'any'
+    ? INVENTORY.slice()
+    : INVENTORY.filter(item => item.city === city);
+
+  // 2️⃣ Filter by search keywords
+  if(q !== ''){
+    filteredInventory = filteredInventory.filter(item => {
+      const keywords = MODEL_META[item.model]?.keywords || [];
+      return keywords.some(k => normalizeText(k).includes(q) || q.includes(normalizeText(k)));
+    });
+  }
+
+  // 3️⃣ Filter by price
+  if(price !== 'any'){
+    const maxPrice = Number(price);
+    filteredInventory = filteredInventory.filter(item => item.price <= maxPrice);
+  }
+
+  // 4️⃣ Get unique models from filtered inventory
+  let matches = [...new Set(filteredInventory.map(i => i.model))];
+
+  // 5️⃣ Fallback if no matches
+  if(matches.length === 0){
+    matches = [...new Set(
+      city === 'any' ? INVENTORY.map(i => i.model) : filteredInventory.map(i => i.model)
+    )].slice(0,5);
+    results.innerHTML = '<div class="fallback">No exact matches in this location/price. Showing popular models.</div>';
+  }
+
+  // 6️⃣ Build cards for matches
+  matches.forEach(m => {
+    const card = buildCard(m);
+    results.appendChild(card);
+    requestAnimationFrame(() => card.classList.add('visible'));
+  });
+}
+
+document.getElementById('searchBtn').onclick = e=>{ e.stopPropagation(); search(); }
+query.onkeydown = e=>{ if(e.key==='Enter') search(); }
+
+// --- CLICK OUTSIDE CARDS ---
+document.addEventListener('click', e=>{
+  if(!e.target.closest('.card') && !e.target.closest('.search-container')){
+    const expandedCards = document.querySelectorAll('.card.expanded');
+    if(expandedCards.length>0){
+      expandedCards.forEach(c=>c.classList.remove('expanded'));
+      document.querySelectorAll('.card').forEach(c=>c.classList.remove('dimmed'));
+    }
+  }
+});
+
+// --- CLICK VIDEO HIDES RESULTS ---
+hero.addEventListener('click', e=>{ results.classList.remove('visible'); });
+
+// --- CURSOR PARALLAX ---
+document.addEventListener('mousemove', e=>{
+  const x=(e.clientX/window.innerWidth-0.5)*20;
+  const y=(e.clientY/window.innerHeight-0.5)*20;
+  hero.style.transform=`rotateY(${x}deg) rotateX(${-y}deg)`;
+  document.querySelectorAll('.card').forEach(card=>{
+    card.style.transform=`translateY(-5px) rotateY(${x/8}deg) rotateX(${-y/8}deg)`;
+  });
+});
+
+// --- FLOATING DOTS ---
+for(let i=0;i<30;i++){
+  const dot=document.createElement('div');
+  dot.className='dot';
+  dot.style.left=Math.random()*window.innerWidth+'px';
+  dot.style.top=Math.random()*window.innerHeight+'px';
+  dot.style.animationDuration=5+Math.random()*10+'s';
+  dot.style.width=4+Math.random()*6+'px';
+  dot.style.height=4+Math.random()*6+'px';
+  document.body.appendChild(dot);
+}
+
+// --- MODELS TAB ---
+document.getElementById('modelsTab').addEventListener('click', e=>{
+  results.innerHTML = '<h2>Model Comparison</h2><table class="comparison-table"><tr><th>Model</th><th>Ideal Consumer</th><th>Price</th></tr>' +
+    Object.keys(MODEL_META).map(m=>`<tr><td>${m}</td><td>${MODEL_META[m].consumer}</td><td>$${MODEL_META[m].min.toLocaleString()}</td></tr>`).join('') +
+    '</table>';
+  results.classList.add('visible');
+});
+
+// --- INVENTORY TAB ---
+/* ===========================
+   CSV INVENTORY LOADER
+=========================== */
+
+let INVENTORY = [];
+
+// Load inventory immediately on page load
+async function loadInventoryCSV() {
+  const response = await fetch('toyota_inventory.csv');
+  const text = await response.text();
+
+  const rows = text.trim().split(/\r?\n/);
+  const headers = rows.shift().split(',').map(h => h.trim());
+
+  INVENTORY = rows.map(row => {
+    const values = row.split(',').map(v => v.trim().replace(/^"|"$/g, ''));
+    const entry = {};
+    headers.forEach((h,i)=>entry[h]=values[i]);
+    return {
+      model: entry.model,
+      dealer: entry.city + ', ' + entry.state,
+      city: entry.city,
+      lat: Number(entry.lat),
+      lon: Number(entry.lon),
+      price: Number(entry.price.replace(/[^0-9]/g,'')),
+      stock: Number(entry.inventory)
+    };
+  }).filter(i => i.model && !isNaN(i.price));
+
+  // Populate location dropdown
+  const locationSelect = document.getElementById('location');
+  locationSelect.querySelectorAll('option:not([value="any"])').forEach(opt => opt.remove());
+  const cities = [...new Set(INVENTORY.map(i=>i.city))].sort();
+  cities.forEach(city => {
+    const opt = document.createElement('option');
+    opt.value = city;
+    opt.textContent = city;
+    locationSelect.appendChild(opt);
+  });
+}
+
+// Call it immediately
+loadInventoryCSV();
+document.getElementById('inventoryTab').addEventListener('click', async () => {
+  if (INVENTORY.length === 0) {
+    await loadInventoryCSV();
+  }
+  // your existing inventoryTab code continues untouched
+  results.innerHTML =
+  '<h2>Inventory</h2>' +
+  '<table class="inventory-table">' +
+  '<tr><th>Model</th><th>Stock</th><th>Available At</th><th>City</th><th>Price</th></tr>' +
+  INVENTORY.map(i =>
+    `<tr>
+      <td>${i.model}</td>
+      <td>${i.stock}</td>
+      <td>${i.dealer}</td>
+      <td>${i.city}</td>
+      <td>$${i.price.toLocaleString()}</td>
+    </tr>`
+  ).join('') +
+  '</table>';
+  results.classList.add('visible');
+});
+</script>
+</body>
+</html>
