@@ -1,0 +1,279 @@
+[
+  {
+    "model": "Tundra",
+    "primary_consumer": "eco conscious",
+    "consumers": {
+      "eco conscious": {
+        "mentions": 61,
+        "share": 0.35260115606936415,
+        "sentiment": 0.21
+      },
+      "performance enthusiast": {
+        "mentions": 53,
+        "share": 0.3063583815028902,
+        "sentiment": 0.13
+      },
+      "work utility": {
+        "mentions": 34,
+        "share": 0.19653179190751446,
+        "sentiment": 0.15
+      },
+      "off-road adventure": {
+        "mentions": 12,
+        "share": 0.06936416184971098,
+        "sentiment": 0.32
+      },
+      "budget conscious": {
+        "mentions": 9,
+        "share": 0.05202312138728324,
+        "sentiment": 0.07
+      },
+      "luxury comfort": {
+        "mentions": 2,
+        "share": 0.011560693641618497,
+        "sentiment": 0.46
+      },
+      "family focused": {
+        "mentions": 1,
+        "share": 0.005780346820809248,
+        "sentiment": 0.06
+      },
+      "tech focused": {
+        "mentions": 1,
+        "share": 0.005780346820809248,
+        "sentiment": 0.25
+      }
+    }
+  },
+  {
+    "model": "Tacoma",
+    "primary_consumer": "performance enthusiast",
+    "consumers": {
+      "performance enthusiast": {
+        "mentions": 59,
+        "share": 0.2543103448275862,
+        "sentiment": 0.18
+      },
+      "eco conscious": {
+        "mentions": 56,
+        "share": 0.2413793103448276,
+        "sentiment": 0.15
+      },
+      "work utility": {
+        "mentions": 44,
+        "share": 0.1896551724137931,
+        "sentiment": 0.17
+      },
+      "off-road adventure": {
+        "mentions": 26,
+        "share": 0.11206896551724138,
+        "sentiment": 0.35
+      },
+      "luxury comfort": {
+        "mentions": 24,
+        "share": 0.10344827586206896,
+        "sentiment": 0.18
+      },
+      "budget conscious": {
+        "mentions": 17,
+        "share": 0.07327586206896551,
+        "sentiment": 0.2
+      },
+      "family focused": {
+        "mentions": 5,
+        "share": 0.021551724137931036,
+        "sentiment": 0.22
+      },
+      "tech focused": {
+        "mentions": 1,
+        "share": 0.004310344827586207,
+        "sentiment": 0.05
+      }
+    }
+  },
+  {
+    "model": "Prius",
+    "primary_consumer": "eco conscious",
+    "consumers": {
+      "eco conscious": {
+        "mentions": 141,
+        "share": 0.6746411483253588,
+        "sentiment": 0.19
+      },
+      "performance enthusiast": {
+        "mentions": 33,
+        "share": 0.15789473684210525,
+        "sentiment": 0.2
+      },
+      "budget conscious": {
+        "mentions": 16,
+        "share": 0.07655502392344497,
+        "sentiment": 0.13
+      },
+      "work utility": {
+        "mentions": 9,
+        "share": 0.0430622009569378,
+        "sentiment": 0.05
+      },
+      "luxury comfort": {
+        "mentions": 4,
+        "share": 0.019138755980861243,
+        "sentiment": 0.1
+      },
+      "off-road adventure": {
+        "mentions": 4,
+        "share": 0.019138755980861243,
+        "sentiment": 0.26
+      },
+      "family focused": {
+        "mentions": 2,
+        "share": 0.009569377990430622,
+        "sentiment": 0.28
+      }
+    }
+  },
+  {
+    "model": "Corolla",
+    "primary_consumer": "eco conscious",
+    "consumers": {
+      "eco conscious": {
+        "mentions": 137,
+        "share": 0.541501976284585,
+        "sentiment": 0.2
+      },
+      "performance enthusiast": {
+        "mentions": 63,
+        "share": 0.2490118577075099,
+        "sentiment": 0.23
+      },
+      "work utility": {
+        "mentions": 16,
+        "share": 0.06324110671936758,
+        "sentiment": 0.03
+      },
+      "budget conscious": {
+        "mentions": 15,
+        "share": 0.05928853754940711,
+        "sentiment": 0.3
+      },
+      "luxury comfort": {
+        "mentions": 10,
+        "share": 0.039525691699604744,
+        "sentiment": 0.26
+      },
+      "off-road adventure": {
+        "mentions": 9,
+        "share": 0.03557312252964427,
+        "sentiment": 0.05
+      },
+      "tech focused": {
+        "mentions": 3,
+        "share": 0.011857707509881422,
+        "sentiment": -0.08
+      }
+    }
+  },
+  {
+    "model": "Camry",
+    "primary_consumer": "eco conscious",
+    "consumers": {
+      "eco conscious": {
+        "mentions": 246,
+        "share": 0.6323907455012854,
+        "sentiment": 0.2
+      },
+      "performance enthusiast": {
+        "mentions": 88,
+        "share": 0.2262210796915167,
+        "sentiment": 0.23
+      },
+      "luxury comfort": {
+        "mentions": 19,
+        "share": 0.04884318766066838,
+        "sentiment": 0.35
+      },
+      "budget conscious": {
+        "mentions": 15,
+        "share": 0.038560411311053984,
+        "sentiment": 0.15
+      },
+      "work utility": {
+        "mentions": 15,
+        "share": 0.038560411311053984,
+        "sentiment": 0.24
+      },
+      "family focused": {
+        "mentions": 3,
+        "share": 0.007712082262210797,
+        "sentiment": -0.35
+      },
+      "off-road adventure": {
+        "mentions": 3,
+        "share": 0.007712082262210797,
+        "sentiment": -0.06
+      }
+    }
+  },
+  {
+    "model": "C-HR",
+    "primary_consumer": "eco conscious",
+    "consumers": {
+      "eco conscious": {
+        "mentions": 33,
+        "share": 0.7857142857142857,
+        "sentiment": 0.29
+      },
+      "performance enthusiast": {
+        "mentions": 4,
+        "share": 0.09523809523809523,
+        "sentiment": 0.12
+      },
+      "budget conscious": {
+        "mentions": 2,
+        "share": 0.047619047619047616,
+        "sentiment": 0.51
+      },
+      "luxury comfort": {
+        "mentions": 2,
+        "share": 0.047619047619047616,
+        "sentiment": 0.16
+      },
+      "family focused": {
+        "mentions": 1,
+        "share": 0.023809523809523808,
+        "sentiment": 0.37
+      }
+    }
+  },
+  {
+    "model": "Avalon",
+    "primary_consumer": "luxury comfort",
+    "consumers": {
+      "luxury comfort": {
+        "mentions": 12,
+        "share": 0.375,
+        "sentiment": 0.4
+      },
+      "eco conscious": {
+        "mentions": 9,
+        "share": 0.28125,
+        "sentiment": 0.29
+      },
+      "work utility": {
+        "mentions": 6,
+        "share": 0.1875,
+        "sentiment": -0.05
+      },
+      "performance enthusiast": {
+        "mentions": 4,
+        "share": 0.125,
+        "sentiment": 0.13
+      },
+      "budget conscious": {
+        "mentions": 1,
+        "share": 0.03125,
+        "sentiment": 0.25
+      }
+    }
+  }
+]
