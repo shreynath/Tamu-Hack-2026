@@ -6,6 +6,7 @@
 import praw
 import pandas as pd
 import datetime as dt
+import os
 import re
 import nltk
 from nltk.sentiment import SentimentIntensityAnalyzer
@@ -17,11 +18,11 @@ from tqdm import tqdm
 # REDDIT API (YOUR CREDENTIALS)
 # -------------------------
 reddit = praw.Reddit(
-    client_id="XbrxIZcdKE48UphO82S3FQ",
-    client_secret="NuAR5-ImmNGXUy-hXa4qZAJzLoEK3Q",
-    user_agent="vrfilter_api",
-    username="Dependent_Leading924",
-    password="mubgyt-zaFsa0-pecnax"
+    client_id=os.environ["REDDIT_CLIENT_ID"],
+    client_secret=os.environ["REDDIT_CLIENT_SECRET"],
+    user_agent=os.environ.get("REDDIT_USER_AGENT", "toyota-research/1.0"),
+    username=os.environ["REDDIT_USERNAME"],
+    password=os.environ["REDDIT_PASSWORD"],
 )
 
 # -------------------------

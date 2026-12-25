@@ -17,11 +17,14 @@ print("⚡ Starting Toyota Recommendation Engine Backend...")
 # -----------------------------
 # Gemini API
 # -----------------------------
-GEMINI_API_KEY = "AIzaSyDNFbcrIUc6kbttFU24vvaIg_HCI-0pjgM"
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 
 @app.route("/gemini", methods=["POST"])
 def gemini():
     try:
+        if not GEMINI_API_KEY:
+            return jsonify({"error": "GEMINI_API_KEY is not configured"}), 503
+
         data = request.get_json(force=True)
         prompt = data.get("prompt", "").strip()
         if not prompt:
